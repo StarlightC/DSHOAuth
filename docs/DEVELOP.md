@@ -74,6 +74,7 @@ Release 工作流依次执行：
 - 保留官方 `openai-codex`、`github-copilot` 服务商 ID；不增加别名，不修改 Harness 源码。
 - OAuth 使用官方 pi-ai provider，凭据使用官方 `ctx.credentials`。不维护独立 token 文件或刷新逻辑。
 - pi-ai 与共享 Harness 包声明为 peer dependency，开发测试另列 dev dependency。Harness 的运行时解析器提供宿主副本；不要重新安装一套 provider 运行时依赖。
+- Harness peer 声明安装范围为 `>=0.2.1-alpha.2 <0.4.0`（含 0.3.x）；范围只描述可安装性，不表示新版本已验证，接口验证基线仍是 `0.2.1-alpha.2`。
 - 当前接口验证基线为 Harness `0.2.1-alpha.2`、pi-ai `1.0.2`。升级依赖时需检查 OAuth、凭据提交和插件安装接口。
 - 取消以官方凭据变更回调接受提交为边界；超时不提前释放仍在运行的 OAuth 操作锁，退出和卸载等待操作结束。
 - 自动测试覆盖 OAuth 协调、界面状态、官方路由共存、安装包约束及发布分支同步。实际账号的 Desktop 授权、模型调用，以及 GitHub Actions 的线上发布仍需要单独验证。
