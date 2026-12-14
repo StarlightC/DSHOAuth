@@ -6,7 +6,8 @@
 
 ## 使用要求
 
-- DeepSeek Harness 0.2.1 系列及兼容版本，不支持旧版接口。
+- DeepSeek Harness 安装范围 `>=0.2.1-alpha.2 <0.4.0`（含 0.3.x）；放宽的是安装声明，
+  接口验证基线仍是 `0.2.1-alpha.2`，不代表新版本已验证。旧版接口不兼容的宿主不受支持。
 - 已安装并启动过 DeepSeek Harness Desktop，或已配置 Web 服务。
 - 可用于对应服务的 OpenAI 或 GitHub 账号。
 
