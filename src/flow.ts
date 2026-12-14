@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { withFileLock } from '@deepseek-ai/dsh-atomic-write'
 import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
-import { recordKeyFor } from '@deepseek-ai/dsh-llm-pi-ai'
+import { credentialKey } from '@deepseek-ai/dsh-credentials'
 import { openaiCodexProvider } from '@earendil-works/pi-ai/providers/openai-codex'
 import { githubCopilotProvider } from '@earendil-works/pi-ai/providers/github-copilot'
 import type { AuthEvent, AuthPrompt, OAuthCredential } from '@earendil-works/pi-ai'
@@ -75,7 +75,7 @@ export class OAuthCoordinator {
   ) {}
 
   async status(provider: ProviderId): Promise<{ configured: boolean; writable: boolean; attempt?: PublicAttempt }> {
-    const info = await this.credentials.describeRecord(recordKeyFor(provider))
+    const info = await this.credentials.describeRecord(credentialKey('llm-pi-ai', provider))
     const attempt = this.attempts.get(provider)
     return {
       configured: info.configured && info.kind === 'grant',
@@ -124,7 +124,7 @@ export class OAuthCoordinator {
       const attempt = this.attempts.get(provider)
       if (attempt && !this.isTerminal(attempt.state.phase)) this.invalidate(attempt)
       if (attempt) await attempt.done
-      await this.withOperationLock(provider, () => this.credentials.deleteRecord(recordKeyFor(provider)))
+      await this.withOperationLock(provider, () => this.credentials.deleteRecord(credentialKey('llm-pi-ai', provider)))
     }).finally(() => { this.logouts.delete(provider) })
     this.logouts.set(provider, operation)
     return operation
@@ -154,7 +154,7 @@ export class OAuthCoordinator {
         })
         if (attempt.controller.signal.aborted) throw cancelled()
         attempt.state = { ...attempt.state, phase: 'committing', prompt: undefined }
-        const key = recordKeyFor(provider)
+        const key = credentialKey('llm-pi-ai', provider)
         const stored = await this.credentials.modifyRecord(key, async () => {
           // This callback runs after the official store's queue and file lock.
           // Cancellation during either wait prevents a stale grant commit.

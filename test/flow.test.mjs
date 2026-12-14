@@ -250,3 +250,18 @@ test('the actual official Copilot flow accepts blank github.com and honours canc
     assert.equal(store.record, undefined)
   } finally { await cleanup() }
 })
+
+test('the official Codex method picker can be cancelled before opening a login session', async () => {
+  const store = memoryStore()
+  const { coordinator, cleanup } = await fixture(store)
+  try {
+    const { id } = coordinator.begin('openai-codex')
+    await until(coordinator, 'waiting')
+    const { attempt } = await coordinator.status('openai-codex')
+    assert.equal(attempt.prompt.type, 'select')
+    assert.deepEqual(attempt.prompt.options.map(option => option.id).sort(), ['browser', 'device_code'])
+    coordinator.cancel('openai-codex', id)
+    await until(coordinator, 'cancelled')
+    assert.equal(store.record, undefined)
+  } finally { await cleanup() }
+})
